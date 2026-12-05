@@ -31,14 +31,16 @@ is a `blitz.dll` beside each binary.
 Source: "The real long-term fix" in the README. Open question 4 in `PLAN.md`
 asks Ken.
 
-### Prepare for the split of the linux-armv7 archive
+### Run the split linux-armv7 archive
 
-The linux-armv7 archive is 98.1 MiB, 1.9 MiB under the file limit of GitHub.
-The next update of blitz-c will probably push it over, and `build-blitz.sh`
-will then split it (D6). No CI job links linux-armv7 (D20), so nothing will
-show whether the pieces link.
+The linux-armv7 archive went over the file limit of GitHub and is now two pieces,
+as `6888437` expected (D35). Its `lib.go` links them as a group, as the 64-bit
+Linux archives do. A link with zig shows that the two pieces resolve each other:
+the only symbols left undefined are the 28 of fontconfig and FreeType, which a
+device supplies. Nobody has run the archive, and no CI job links linux-armv7
+(D20). An armv7 container under qemu could run `go test`.
 
-Source: the message of `6888437`.
+Source: D35.
 
 ### Run windows-arm64 and freebsd-amd64
 
@@ -59,17 +61,18 @@ and stop when one is left, so that a bad archive does not reach the test.
 
 Source: D29.
 
-### Teach update-pins.sh in blitz-c about the git AnyRender source
+### Teach update-pins.sh in blitz-c that AnyRender is not pinned any more
 
-`scripts/update-pins.sh` in blitz-c rewrites `rev = "..."` lines and assumes that
-blitz uses AnyRender from crates.io, with a `[patch.crates-io]` entry. Since blitz
-`c27b4ca` the source is the `main` branch of the git repository, and the commit
-is pinned in `Cargo.lock` (D31). The script also needs the `vello` revision from
-the lock file of blitz. Until it does, an update is a manual job: pin blitz, read
-the AnyRender and vello revisions from the lock file of that blitz, and
-`cargo update -p anyrender --precise <commit>`.
+`scripts/update-pins.sh` in blitz-c pins blitz and AnyRender to their newest
+commits, and it rewrites `rev = "..."` lines. Since blitz `56fe76f` blitz uses
+released versions of AnyRender, vello and parley from crates.io, so blitz-c has no
+AnyRender pin and no `[patch]` (D35). The script now says `anyrender none ->
+4c11a6e` and has nothing to write. It still pins blitz. An update by hand is:
+pin blitz, then set `anyrender` and `anyrender_vello_cpu` in `Cargo.toml` to the
+versions in `[workspace.dependencies]` of that blitz, and `fontique` to the
+version in its lock file. The script could do all three.
 
-Source: D31.
+Source: D35.
 
 ### File the two Blitz defects, and drop the markdown workarounds
 
@@ -90,11 +93,11 @@ blitz-c, which is the `ol > li` rule or `expand_tabs_in_pre`, and the tests of D
 
 Source: D32, and the report of the iv session on 2026-11-12.
 
-### Drop the vello patch and the reqwest hold
+### Drop the reqwest hold
 
-blitz-c patches four vello crates to a development branch and stays on reqwest
-0.13.1 (D31). Remove the patch when blitz stops patching glifo. Move reqwest when
-blitz-c has a plan for its root certificates.
+blitz-c stays on reqwest 0.13.1, because 0.13.5 has no `webpki-roots` feature
+(D31). The lock file of blitz `56fe76f` still has 0.13.5. Move reqwest when blitz-c
+has a plan for its root certificates.
 
 Source: D31.
 

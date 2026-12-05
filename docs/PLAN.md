@@ -40,10 +40,11 @@ it.
 | [D28](#d28-blitz-c-pins-blitz-fe33b77-and-the-archives-are-rebuilt-from-it-decided) | blitz-c pins blitz fe33b77, and the archives are rebuilt from it | Decided |
 | [D29](#d29-the-archives-hold-no-llvm-bitcode-and-a-test-says-so-decided-amends-d7) | The archives hold no LLVM bitcode, and a test says so | Decided. Amends D7 |
 | [D30](#d30-blitz-c-pins-blitz-c27b4ca-and-the-archives-are-rebuilt-from-it-decided) | blitz-c pins blitz c27b4ca, and the archives are rebuilt from it | Decided |
-| [D31](#d31-blitz-c-builds-against-a-vello-development-branch-and-holds-reqwest-at-0131-decided) | blitz-c builds against a vello development branch, and holds reqwest at 0.13.1 | Decided |
+| [D31](#d31-blitz-c-builds-against-a-vello-development-branch-and-holds-reqwest-at-0131-decided-amended-by-d35) | blitz-c builds against a vello development branch, and holds reqwest at 0.13.1 | Decided. Amended by D35 |
 | [D32](#d32-the-markdown-output-works-around-two-blitz-defects-decided) | The markdown output works around two Blitz defects | Decided |
 | [D33](#d33-a-render-over-the-pixel-limits-is-a-clear-error-decided) | A render over the pixel limits is a clear error | Decided |
 | [D34](#d34-a-markdown-render-takes-a-highlighter-hook-and-blitz-depends-on-no-highlighter-decided) | A markdown render takes a Highlighter hook, and blitz depends on no highlighter | Decided |
+| [D35](#d35-blitz-c-pins-blitz-56fe76f-and-the-archives-are-rebuilt-from-it-decided-amends-d31) | blitz-c pins blitz 56fe76f, and the archives are rebuilt from it | Decided. Amends D31 |
 
 ## Purpose
 
@@ -55,15 +56,14 @@ needs no other step, because the static archives are in the repository.
 
 ## Current state
 
-This section describes the repository on 2026-10-14, after the work of D23 to
-D26.
+This section describes the repository on 2026-12-06, after the work of D35.
 
-The root module is at v0.5.0. It requires ten platform modules at v0.1.8. Those
-archives came from blitz-c `e60aa39`, which pins dioxuslabs/blitz `c27b4ca`
-(D30). `version.txt` records the blitz-c revision. The macOS archives hold no
-LLVM bitcode, so they link with Go 1.27.4 (D29). The markdown output works
-around two renderer defects (D32), and a render over the pixel limits is an error
-that names the limit (D33).
+The root module is at v0.5.1. It requires ten platform modules at v0.1.9. Those
+archives came from blitz-c `f0a364b`, which pins dioxuslabs/blitz `56fe76f` (D35).
+`version.txt` records the blitz-c revision. The macOS archives hold no LLVM
+bitcode, so they link with Go 1.27.4 (D29). The markdown output works around two
+renderer defects (D32), a render over the pixel limits is an error that names the
+limit (D33), and a markdown render takes a hook for highlighting code (D34).
 
 The package has these parts:
 
@@ -71,7 +71,11 @@ The package has these parts:
   `DefaultOptions`, `MarkdownToHTML`, `Version` and `DefaultMarkdownStylesheet`.
 - `pdf.go` holds `EncodePDF` and `WritePDF`, which write a PDF without a
   dependency.
+- `highlight.go` holds the `Highlighter` hook and `RenderMarkdownHighlighted`. It
+  is pure Go.
 - `cmd/blitz-render` is an example command that renders one file or URL.
+- `_example/highlight` is a program that fills the hook with transit. It is a
+  module of its own.
 - `build-blitz.sh` builds the archives and generates the Go files of each
   platform module.
 
@@ -96,7 +100,7 @@ reason. The reason comes from a commit message, a code comment or a README. If
 none of these gives a reason, the decision says "Reason not recorded".
 
 D23 to D26 were written on 2026-10-14, D27 on 2026-10-22, D28 on 2026-10-28
-D29 to D33 on 2026-11-12 and D34 on 2026-11-12, from the work that they describe.
+D29 to D34 on 2026-11-12 and D35 on 2026-12-06, from the work that they describe.
 
 D1 to D21 were written on 2026-09-27 from the history, from `af2dcb8`
 (2026-09-11) to `8a5767d` (2026-09-26). Ken made every commit in that range. A
@@ -483,7 +487,7 @@ under qemu. `windows-arm64` and `freebsd-amd64` link, and nobody has run them.
 The archives are rebuilt in one commit (D10). The platform modules are v0.1.6
 and the root is v0.4.3, because D29 fixes a fault in v0.1.5.
 
-### D31. blitz-c builds against a vello development branch, and holds reqwest at 0.13.1. Decided.
+### D31. blitz-c builds against a vello development branch, and holds reqwest at 0.13.1. Decided. Amended by D35.
 
 The update of D30 did not build with the usual steps, and three things changed
 in blitz-c. On 2026-11-12 Ken was asked whether these three are acceptable or
@@ -624,6 +628,44 @@ Tests hold the hook. `TestHighlightCodeBlocks` checks what the callback gets and
 what stays unchanged. `TestRenderMarkdownHighlighted` checks that a render has the
 color, with the same size, and that a nil `Highlighter` is `RenderMarkdown`. The
 example has a test of its own.
+
+### D35. blitz-c pins blitz 56fe76f, and the archives are rebuilt from it. Decided. Amends D31.
+
+On 2026-12-06 Ken asked to update to the latest versions. The pin of
+dioxuslabs/blitz moves from `c27b4ca` to `56fe76f`, which is 145 commits, and the
+transit modules of the example move from v0.7.8 to v0.8.1.
+
+blitz now uses released crates: `anyrender` 0.15, `anyrender_vello_cpu` 0.19,
+`glifo` 0.5, `vello_cpu` 0.4 and `parley` 0.14, all from crates.io. D31 had two
+workarounds for the time before that: AnyRender as a git dependency on the `main`
+branch, and four vello crates patched to a development branch. Both are gone.
+blitz-c has `anyrender = "0.15.0"` and `anyrender_vello_cpu = "0.19.0"` again, and
+it has no `[patch]` entry that is in use. The third part of D31 stays: blitz-c holds
+reqwest at 0.13.1, because 0.13.5, which is in the lock file of blitz, has no
+`webpki-roots` feature. The optional `fontique` of the `fontconfig-dlopen` feature
+moved to 0.14, and the feature builds.
+
+One line of blitz-c changed. `PaintScene::fill` of AnyRender 0.15 takes a sixth
+argument, `AntiAliasing`, and blitz-c passes `Enabled`, which is the default and
+what the call did before. The tests, clippy, the formatting and `make check-tls`
+of blitz-c pass, and there is one copy of rustls and no OpenSSL.
+
+The `linux-armv7` archive went over the file limit of GitHub, as the backlog
+expected, and is now two pieces. Its `lib.go` links them as a group. `windows-amd64`
+grew from 85 to 92 MiB, which is under the limit. The `windows` crate is no longer
+used, so `-lwindows.0.53.0` is gone from the list that rustc prints for Windows.
+
+All ten archives are rebuilt in one commit (D10). The tests pass under `-race` on
+linux-amd64, and both musl archives pass on Alpine 3.20, on amd64 and on arm64
+under qemu. Every target builds with a real Go 1.27.4. The pieces of the armv7
+archive link together with zig, and only the 28 symbols of fontconfig and FreeType
+stay undefined, which a device supplies. `windows-arm64`, `windows-amd64` and
+`freebsd-amd64` link, and nobody has run the zig-built ones. The example passes its
+test against transit v0.8.1. Its `go.mod` now also replaces the ten platform modules
+with the directories under `libblitz`, as the root does (D18), because it builds
+against the working tree and the root requires v0.1.9 before those tags exist. The platform modules are v0.1.9 and the root is v0.5.1,
+because no API changes. The blitz-c change is commit `f0a364b`, and `version.txt`
+records it.
 
 ## Open questions for Ken
 

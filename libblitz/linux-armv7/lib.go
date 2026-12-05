@@ -5,6 +5,6 @@
 package lib
 
 /*
-#cgo LDFLAGS: -L${SRCDIR} -lblitz -lfontconfig -lfreetype -ldl -lgcc_s -lutil -lrt -lpthread -lm
+#cgo LDFLAGS: -L${SRCDIR} -Wl,--start-group -lblitz0 -lblitz1 -Wl,--end-group -lfontconfig -lfreetype -ldl -lgcc_s -lutil -lrt -lpthread -lm
 */
 import "C"

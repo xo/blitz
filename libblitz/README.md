@@ -48,7 +48,7 @@ So the archives go in the tree. They're marked `binary -diff -merge` in
 
 ## Why each platform is its own module
 
-The ten targets come to ~1057 MiB. The go command refuses a module whose zip
+The ten targets come to ~1105 MiB. The go command refuses a module whose zip
 *or extracted content* is over 500 MiB (`golang.org/x/mod/zip.MaxZipFile`), so
 shipping them in the root module does not work at all — it is a hard failure,
 not a slow download.
@@ -69,9 +69,9 @@ committed `go.mod`/`go.sum`):
 | | download |
 |---|---|
 | root module | 0.3 MiB |
-| one platform module | ~23-29 MiB |
-| **per consumer build** | **~23-29 MiB** |
-| all ten, as one module | ~253 MiB zipped, ~1057 MiB extracted, and over the cap, so impossible |
+| one platform module | ~24-32 MiB |
+| **per consumer build** | **~24-32 MiB** |
+| all ten, as one module | ~271 MiB zipped, ~1105 MiB extracted, and over the cap, so impossible |
 
 The one rough edge: `go get` and `go mod tidy` walk every `GOOS`/`GOARCH`, so
 the first of either in a consumer's tree fetches all ten to record `go.sum`
@@ -100,8 +100,7 @@ override it locally. Step 3 is the one to get right by hand.
 ## Archives over 100 MiB are split
 
 GitHub refuses any single file larger than 100 MiB, and `libblitz.a` for the
-64-bit Linux targets, the two musl targets, FreeBSD and Windows on ARM is past
-that. Since a consumer never runs anything from
+Linux targets, the two musl targets, FreeBSD and Windows on ARM is past that. Since a consumer never runs anything from
 this repository, it cannot reassemble a file that was chunked — so the archive
 is divided into several *archives* instead, `libblitz0.a`, `libblitz1.a`, …,
 each holding a subset of the object files. `build-blitz.sh` does this
